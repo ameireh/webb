@@ -107,6 +107,33 @@ section[id],#top{scroll-margin-top:90px}
 @keyframes logoIn{from{opacity:0;transform:translate(-50%,-50%) scale(.92);filter:blur(8px)}to{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}}
 @keyframes breathe{50%{opacity:.15}}
 
+/* ---------- thorn vines that grow with scroll ---------- */
+.vines{position:absolute;left:0;top:0;width:100%;height:0;z-index:30;pointer-events:none;overflow:visible}
+.vine-halo{fill:none;stroke:var(--ember);opacity:.13;stroke-linecap:round;stroke-linejoin:round}
+.vine-core{fill:none;stroke:var(--ember);stroke-linecap:round;stroke-linejoin:round}
+.vine-branch{fill:none;stroke:var(--ember);stroke-linecap:round}
+.vine-strand{fill:none;stroke:var(--ember-hi);opacity:.6;stroke-linecap:round;stroke-linejoin:round}
+.thorn{fill:#FFD9B8;opacity:0;transition:opacity .35s ease,fill 1.6s ease}
+.thorn.on{opacity:1;fill:var(--ember)}
+.vine-tip{fill:#FFE6CF}
+.vine-tip-glow{fill:url(#ember-glow);transform-box:fill-box;transform-origin:center;animation:tipPulse 1.4s ease-in-out infinite}
+.vine-tip-wrap{transition:opacity .6s ease}
+.vine-tip-wrap.done{opacity:0}
+@keyframes tipPulse{50%{transform:scale(1.45);opacity:.65}}
+
+/* scroll cue at the bottom of the hero */
+.scroll-cue{position:absolute;left:50%;bottom:14px;z-index:3;display:grid;justify-items:center;gap:6px;transform:translateX(-50%);color:var(--ash);text-decoration:none;transition:opacity .5s ease}
+.scroll-cue.gone{opacity:0;pointer-events:none}
+.scroll-cue:hover{color:var(--bone)}
+.scroll-cue svg{width:26px;height:66px;overflow:visible}
+.cue-stem{fill:none;stroke:var(--ember);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:72;stroke-dashoffset:72;animation:cueGrow 2.8s var(--ease) infinite}
+.cue-thorn{fill:var(--ember);opacity:0;animation:cueThorn 2.8s ease infinite}
+.cue-thorn:nth-of-type(2){animation-delay:.35s}.cue-thorn:nth-of-type(3){animation-delay:.6s}.cue-thorn:nth-of-type(4){animation-delay:.85s}
+.cue-tip{fill:#FFE6CF;opacity:0;animation:cueTip 2.8s var(--ease) infinite;filter:drop-shadow(0 0 4px rgba(242,123,80,.9))}
+@keyframes cueGrow{0%{stroke-dashoffset:72;opacity:1}55%{stroke-dashoffset:0;opacity:1}85%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes cueThorn{0%,8%{opacity:0;fill:#FFD9B8}22%{opacity:1}55%{opacity:1;fill:var(--ember)}85%,100%{opacity:0}}
+@keyframes cueTip{0%{opacity:1;transform:translateY(0)}55%{opacity:1;transform:translateY(60px)}70%,100%{opacity:0;transform:translateY(60px)}}
+
 /* ---------- announcement + header ---------- */
 .announce{background:var(--soot);border-bottom:1px solid var(--umber);font-family:var(--display);font-size:.62rem;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--ash);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px}
 .announce .wrap{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 36px;text-align:center}
@@ -345,6 +372,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="grain" aria-hidden="true"></div>
+<svg class="vines" id="vines" aria-hidden="true" focusable="false"><defs><radialGradient id="ember-glow"><stop offset="0" stop-color="#FFD2A8" stop-opacity=".95"/><stop offset=".35" stop-color="#F27B50" stop-opacity=".45"/><stop offset="1" stop-color="#E2603A" stop-opacity="0"/></radialGradient></defs></svg>
 
 <!-- one-time intro film -->
 <div class="intro" id="intro" role="region" aria-label="MonKrow intro">
@@ -402,6 +430,16 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <canvas class="sparks" id="sparks" aria-hidden="true"></canvas>
+    <a class="scroll-cue" id="scroll-cue" href="#shop" aria-label="Scroll down to the collection">
+      <span class="label">Scroll</span>
+      <svg viewBox="0 0 26 66" aria-hidden="true">
+        <path class="cue-stem" d="M13 2C9 14 17 24 13 36S9 54 13 64"/>
+        <path class="cue-thorn" d="M12.2 15.5Q7 14 4.5 10.8Q8.4 13.2 13 13.6Z"/>
+        <path class="cue-thorn" d="M14.6 29Q19.6 27 21.8 23.6Q18.3 26.6 13.8 27.2Z"/>
+        <path class="cue-thorn" d="M10.6 45Q5.6 43.6 3.4 40.2Q7.2 42.6 11.4 43Z"/>
+        <circle class="cue-tip" cx="13" cy="2" r="2.2"/>
+      </svg>
+    </a>
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="label">Ember Collection · Drop 001</p>
@@ -674,6 +712,7 @@ function endIntro() {
   document.documentElement.classList.remove('intro-on');
   const v = $('#intro-video'); if (!v.hidden) v.pause();
   store.sset('monkrow-intro', '1');
+  window.dispatchEvent(new Event('monkrow:intro-end'));
   setTimeout(() => { intro.hidden = true; }, 1000);
 }
 function burst() {
@@ -922,6 +961,157 @@ const nav = $('#nav'), menuBtn = $('#menu-btn');
 function setMenu(open) { nav.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); menuBtn.textContent = open ? 'Close' : 'Menu'; }
 menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
 nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+
+/* ---------- thorn vines: grow down both edges as you scroll ---------- */
+(function vines() {
+  const svg = $('#vines'); if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const still = reduce.matches;
+  const STEP = 6;
+  let vines = [], top = 0, end = 0, tipY = 0, targetY = 0, raf = 0, last = 0, active = false, rebuildT = 0;
+  const seeded = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+  const f = n => n.toFixed(1);
+
+  function thornD(x, y, tx, ty, nx, ny, len, w) {
+    const ex = x + nx * len - tx * len * .45, ey = y + ny * len - ty * len * .45;
+    return `M${f(x - tx * w)} ${f(y - ty * w)}Q${f(x + nx * len * .45 - tx * w * .3)} ${f(y + ny * len * .45 - ty * w * .3)} ${f(ex)} ${f(ey)}` +
+           `Q${f(x + nx * len * .3 + tx * w * .5)} ${f(y + ny * len * .3 + ty * w * .5)} ${f(x + tx * w)} ${f(y + ty * w)}Z`;
+  }
+
+  function build() {
+    [...svg.querySelectorAll('g')].forEach(g => g.remove());
+    vines = [];
+    svg.style.height = '0px';
+    const W = document.documentElement.clientWidth;
+    const H = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    const pad = parseFloat(getComputedStyle($('.wrap')).paddingLeft) || 16;
+    const gutter = Math.max(0, (W - Math.min(W, 1280)) / 2) + pad;
+    const narrow = gutter < 44;
+    top = $('.hero').getBoundingClientRect().top + scrollY;
+    end = $('.site-foot').getBoundingClientRect().top + scrollY + 40;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('width', W); svg.style.height = H + 'px';
+    const A = narrow ? Math.max(1.5, gutter * .14) : Math.min(34, gutter * .25);
+    const base = narrow ? gutter * .4 : gutter * .42;
+    const tLen = narrow ? 4.2 : 11, tW = narrow ? 1.5 : 3;
+
+    [[1, 7, 0], [-1, 13, 2.1]].forEach(([dir, seed, ph]) => {
+      const rnd = seeded(seed * 9973);
+      const g = el('g', {}, svg);
+      const pts = [], cum = [0];
+      for (let y = top; y <= end; y += STEP) {
+        let x = base + A * Math.sin(y / 260 + ph) + A * .35 * Math.sin(y / 97 + ph * 1.7);
+        if (dir < 0) x = W - x;
+        pts.push([x, y]);
+      }
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      const total = cum[cum.length - 1];
+      const d = 'M' + pts.map(p => f(p[0]) + ' ' + f(p[1])).join('L');
+      const halo = el('path', {d, class: 'vine-halo', 'stroke-width': narrow ? 4 : 7}, g);
+      const core = el('path', {d, class: 'vine-core', 'stroke-width': narrow ? 1.2 : 2.1}, g);
+      [halo, core].forEach(p => { p.style.strokeDasharray = `${total} ${total + 10}`; });
+      // a thin second strand twisting around the stem
+      const tw = narrow ? .9 : 3.6, spts = pts.map(([x, y]) => [x + tw * Math.sin(y / 34 + ph * 3), y]), scum = [0];
+      for (let i = 1; i < spts.length; i++) scum.push(scum[i - 1] + Math.hypot(spts[i][0] - spts[i - 1][0], spts[i][1] - spts[i - 1][1]));
+      const stotal = scum[scum.length - 1];
+      const strand = el('path', {d: 'M' + spts.map(p => f(p[0]) + ' ' + f(p[1])).join('L'), class: 'vine-strand', 'stroke-width': narrow ? .7 : 1.1}, g);
+      strand.style.strokeDasharray = `${stotal} ${stotal + 10}`;
+      const tan = i => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+      const thorns = [];
+      let side = 1;
+      for (let s = 20; s < total; s += 30 + rnd() * 14) {
+        const i = Math.min(pts.length - 1, Math.round(s / (total / (pts.length - 1))));
+        const [tx, ty] = tan(i), [nx, ny] = [-ty * side, tx * side];
+        const len = tLen * (.75 + rnd() * .5);
+        thorns.push({s: cum[i], node: el('path', {d: thornD(pts[i][0], pts[i][1], tx, ty, nx, ny, len, tW), class: 'thorn'}, g)});
+        side = -side;
+      }
+      const branches = [];
+      if (!narrow) {
+        for (let s = 260 + rnd() * 200; s < total - 120; s += 360 + rnd() * 180) {
+          const i = Math.min(pts.length - 1, Math.round(s / (total / (pts.length - 1))));
+          const [tx, ty] = tan(i), inward = rnd() < .75 ? dir : -dir;
+          const room = inward === dir ? gutter * .55 : Math.max(0, base - 6);
+          const L = Math.min(68, room) * (.7 + rnd() * .4);
+          if (L < 16) continue;
+          let ang = Math.atan2(ty * .7, inward * 1), x = pts[i][0], y = pts[i][1];
+          const curl = (rnd() < .5 ? 1 : -1) * (1.6 + rnd() * 1.2), n = Math.ceil(L / 3), bp = [[x, y]];
+          for (let k = 1; k <= n; k++) { const u = k / n; const a = ang + curl * Math.pow(u, 1.6) * (inward > 0 ? 1 : -1); x += Math.cos(a) * 3; y += Math.sin(a) * 3; bp.push([x, y]); }
+          const bl = n * 3;
+          const node = el('path', {d: 'M' + bp.map(p => f(p[0]) + ' ' + f(p[1])).join('L'), class: 'vine-branch', 'stroke-width': 1.3}, g);
+          node.style.strokeDasharray = `${bl} ${bl + 10}`; node.style.strokeDashoffset = bl;
+          const bt = [];
+          [.38, .72].forEach((u, j) => {
+            const k = Math.round(u * n), a = bp[Math.max(0, k - 1)], b = bp[Math.min(n, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+            const btx = (b[0] - a[0]) / l, bty = (b[1] - a[1]) / l, sd = j ? 1 : -1;
+            bt.push({at: u * bl, node: el('path', {d: thornD(bp[k][0], bp[k][1], btx, bty, -bty * sd, btx * sd, tLen * .7, tW * .8), class: 'thorn'}, g)});
+          });
+          branches.push({s0: cum[i], len: bl, node, thorns: bt, shown: -1});
+        }
+      }
+      const tipWrap = el('g', {class: 'vine-tip-wrap'}, g);
+      const glow = el('circle', {r: narrow ? 7 : 12, class: 'vine-tip-glow'}, tipWrap);
+      const tip = el('circle', {r: narrow ? 1.6 : 2.4, class: 'vine-tip'}, tipWrap);
+      vines.push({pts, cum, total, halo, core, strand, scum, stotal, thorns, ti: 0, branches, tipWrap, glow, tip});
+    });
+    if (still) tipY = end;
+    update(true);
+  }
+
+  function lenAtY(cum, y) {
+    const k = (y - top) / STEP;
+    if (k <= 0) return 0;
+    const i = Math.floor(k);
+    if (i >= cum.length - 1) return cum[cum.length - 1];
+    return cum[i] + (cum[i + 1] - cum[i]) * (k - i);
+  }
+
+  function update(full) {
+    for (const v of vines) {
+      const L = lenAtY(v.cum, tipY), off = v.total - L;
+      v.halo.style.strokeDashoffset = off; v.core.style.strokeDashoffset = off;
+      v.strand.style.strokeDashoffset = v.stotal - lenAtY(v.scum, tipY);
+      if (full) { v.ti = 0; v.thorns.forEach(t => t.node.classList.remove('on')); }
+      while (v.ti < v.thorns.length && v.thorns[v.ti].s <= L) v.thorns[v.ti++].node.classList.add('on');
+      for (const b of v.branches) {
+        const dl = Math.max(0, Math.min(b.len, (L - b.s0) * .8));
+        if (dl === b.shown) continue;
+        b.shown = dl; b.node.style.strokeDashoffset = b.len - dl;
+        b.thorns.forEach(t => t.node.classList.toggle('on', dl >= t.at));
+      }
+      const k = Math.max(0, Math.min(v.pts.length - 1, (tipY - top) / STEP)), i = Math.floor(k), j = Math.min(v.pts.length - 1, i + 1), u = k - i;
+      const x = v.pts[i][0] + (v.pts[j][0] - v.pts[i][0]) * u, y = v.pts[i][1] + (v.pts[j][1] - v.pts[i][1]) * u;
+      v.glow.setAttribute('cx', f(x)); v.glow.setAttribute('cy', f(y)); v.tip.setAttribute('cx', f(x)); v.tip.setAttribute('cy', f(y));
+      v.tipWrap.classList.toggle('done', still || !active || tipY >= end - 2 || tipY <= top + 2);
+    }
+  }
+
+  function frame(t) {
+    const dt = Math.min(64, t - (last || t)) / 1000; last = t;
+    tipY += (targetY - tipY) * (1 - Math.exp(-dt * 4.5));
+    if (Math.abs(targetY - tipY) < .5) tipY = targetY;
+    update(false);
+    if (tipY !== targetY) raf = requestAnimationFrame(frame); else { raf = 0; last = 0; update(false); }
+  }
+  function onScroll() {
+    $('#scroll-cue').classList.toggle('gone', scrollY > 60);
+    if (!active || still) return;
+    const t = Math.min(end, scrollY + innerHeight * .82);
+    if (t > targetY) { targetY = t; if (!raf) raf = requestAnimationFrame(frame); }
+  }
+  function start() {
+    if (active) return;
+    active = true; tipY = Math.max(tipY, top); onScroll();
+  }
+  build();
+  addEventListener('scroll', onScroll, {passive: true});
+  const rebuild = () => { clearTimeout(rebuildT); rebuildT = setTimeout(() => { build(); onScroll(); }, 200); };
+  addEventListener('resize', rebuild);
+  if ('ResizeObserver' in window) new ResizeObserver(rebuild).observe(document.body);
+  if (still || intro.hidden || intro.classList.contains('out')) start();
+  else addEventListener('monkrow:intro-end', start, {once: true});
+})();
 
 renderBag();
 renderFit();
