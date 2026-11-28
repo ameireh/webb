@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FELLED Storefront</title>
+<meta name="description" content="FELLED makes heavyweight everyday clothing in small runs of 200 pieces per style. Mock storefront.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: pattern-paper ground with a faint 1 cm grid. A tech-pack hero, product flats on cards, a dye book, a fit table, a numbered woven label. Dark theme is a green cutting mat. */
+:root{
+  --paper:#EFF0EB;
+  --panel:#E3E6DE;
+  --panel-2:#F7F8F4;
+  --ink:#15171C;
+  --ink-2:#4A4F57;
+  --rule:#C6CBC1;
+  --grid:rgba(21,23,28,.045);
+  --grid-2:rgba(21,23,28,.085);
+  --chalk:#2242D4;
+  --chalk-hover:#1832A8;
+  --on-chalk:#F3F5FF;
+  --mark:#C43A25;
+  --band:#15171C;
+  --on-band:#EFF0EB;
+  --on-band-2:#A9AEB6;
+  --display:'Archivo','Arial Narrow','Helvetica Neue',Arial,sans-serif;
+  --body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  --maxw:1280px;
+  --gut-l:max(clamp(16px,4vw,48px),env(safe-area-inset-left,0px));
+  --gut-r:max(clamp(16px,4vw,48px),env(safe-area-inset-right,0px));
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#132A24;--panel:#1A372F;--panel-2:#0F221D;--ink:#E7ECE6;--ink-2:#A2B3AA;--rule:#2D4F45;
+    --grid:rgba(231,236,230,.045);--grid-2:rgba(231,236,230,.09);
+    --chalk:#9AADFF;--chalk-hover:#BCC8FF;--on-chalk:#0C1533;--mark:#FF8C75;
+    --band:#0A1915;--on-band:#E7ECE6;--on-band-2:#93A59B;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#132A24;--panel:#1A372F;--panel-2:#0F221D;--ink:#E7ECE6;--ink-2:#A2B3AA;--rule:#2D4F45;
+  --grid:rgba(231,236,230,.045);--grid-2:rgba(231,236,230,.09);
+  --chalk:#9AADFF;--chalk-hover:#BCC8FF;--on-chalk:#0C1533;--mark:#FF8C75;
+  --band:#0A1915;--on-band:#E7ECE6;--on-band-2:#93A59B;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html:has(dialog[open]){overflow:hidden}
+body{
+  margin:0;min-width:0;overflow-x:hidden;overflow-x:clip;
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-2) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-2) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+  color:var(--ink);font-family:var(--body);font-size:1rem;line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--paper)}
+img,svg{max-width:100%}
+a{color:inherit}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--chalk);outline-offset:3px}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-left:var(--gut-l);padding-right:var(--gut-r)}
+.skip{position:fixed;left:16px;top:-80px;z-index:100;background:var(--chalk);color:var(--on-chalk);padding:10px 16px;text-decoration:none;font-family:var(--mono);font-size:.8rem}
+.skip:focus{top:calc(env(safe-area-inset-top,0px) + 12px)}
+
+/* eyebrow with a pattern notch */
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:.74rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.eyebrow::before{content:"";width:10px;height:9px;background:var(--mark);clip-path:polygon(0 0,100% 0,50% 100%);flex:none}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:2px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-family:var(--mono);font-size:.8rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s,transform .25s var(--ease)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--chalk);border-color:var(--chalk);color:var(--on-chalk)}
+.btn.primary:hover{background:var(--chalk-hover);border-color:var(--chalk-hover)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.btn.block{width:100%}
+.btn:disabled{cursor:not-allowed;background:var(--panel);border-color:var(--rule);color:var(--ink-2)}
+.link-btn{background:none;border:0;padding:4px 0;cursor:pointer;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+.link-btn:hover{color:var(--ink)}
+
+/* ---------- announcement + header ---------- */
+.announce{background:var(--band);color:var(--on-band);font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 9px);padding-bottom:9px}
+.announce .wrap{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 32px;text-align:center}
+.announce a{color:inherit;text-underline-offset:3px}
+@media (max-width:640px){.announce .opt{display:none}}
+
+.site-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--paper);background:color-mix(in srgb,var(--paper) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.site-head .wrap{display:flex;align-items:center;gap:24px;min-height:64px}
+.wordmark{display:inline-flex;align-items:center;gap:10px;font-family:var(--display);font-stretch:70%;font-weight:900;font-size:1.8rem;letter-spacing:.05em;line-height:1;text-decoration:none;color:var(--ink)}
+.wordmark svg{width:22px;height:22px;flex:none}
+.nav{display:flex;gap:28px;flex:1;justify-content:center}
+.nav a{font-size:.94rem;text-decoration:none;color:var(--ink);padding:6px 0;background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat;transition:background-size .35s var(--ease)}
+.nav a:hover{background-size:100% 1px}
+.head-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.bag-btn,.menu-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1.5px solid var(--ink);border-radius:2px;background:transparent;cursor:pointer;font-family:var(--mono);font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+.bag-btn:hover,.menu-btn:hover{background:var(--ink);color:var(--paper)}
+.bag-btn svg{width:18px;height:18px}
+.badge{min-width:22px;height:22px;padding:0 6px;display:inline-grid;place-items:center;background:var(--chalk);color:var(--on-chalk);border-radius:11px;font-size:.72rem;font-variant-numeric:tabular-nums;letter-spacing:0}
+.menu-btn{display:none}
+@media (max-width:820px){
+  .menu-btn{display:inline-flex}
+  .nav{position:absolute;left:0;right:0;top:100%;display:none;flex-direction:column;gap:0;background:var(--paper);border-bottom:1px solid var(--rule);padding:4px var(--gut-r) 14px var(--gut-l)}
+  .nav.open{display:flex}
+  .nav a{padding:14px 0;border-bottom:1px solid var(--rule);background:none}
+}
+
+/* ---------- hero ---------- */
+.hero{padding-block:clamp(40px,6vw,88px) clamp(48px,7vw,96px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:clamp(32px,5vw,72px);align-items:center}
+.hero-copy{display:grid;gap:24px;align-content:start;min-width:0}
+.hero h1{font-family:var(--display);font-stretch:66%;font-weight:900;font-size:clamp(3.4rem,8vw,7.4rem);line-height:.86;letter-spacing:0;text-transform:uppercase}
+.hero h1 span{display:block}
+.stitched{color:var(--chalk);position:relative;width:fit-content}
+.stitched::after{content:"";position:absolute;left:0;right:0;bottom:-.1em;height:.14em;
+  background:
+    repeating-linear-gradient(90deg,currentColor 0 .2em,transparent .2em .33em) left top/100% 3px no-repeat,
+    repeating-linear-gradient(90deg,currentColor 0 .2em,transparent .2em .33em) left bottom/100% 3px no-repeat}
+.lede{font-size:1.08rem;color:var(--ink-2);max-width:46ch}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 0;border-top:1px solid var(--rule)}
+.hero-facts div{padding:12px 12px 0 0;min-width:0}
+.hero-facts dt{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.hero-facts dd{margin:2px 0 0;font-weight:600;font-size:.98rem}
+@media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+
+.techpack{margin:0;background:var(--panel-2);border:1.5px solid var(--ink);min-width:0}
+.techpack svg{display:block;width:100%;height:auto}
+.tp-lead{fill:none;stroke:var(--ink);stroke-width:1}
+.tp-dot{fill:var(--ink)}
+.tp-t{font-family:var(--mono);font-size:12px;font-weight:500;fill:var(--ink);letter-spacing:.03em}
+.tp-s{font-family:var(--mono);font-size:11px;fill:var(--ink-2)}
+.tp-dim{fill:none;stroke:var(--chalk);stroke-width:1.5}
+.tp-dimt{font-family:var(--mono);font-size:12px;font-weight:500;fill:var(--chalk)}
+.tp-dimbg{fill:var(--panel-2)}
+.tp-scale{fill:var(--ink)}
+.tp-scale-o{fill:var(--panel-2);stroke:var(--ink);stroke-width:1}
+.techpack.narrow .tp-callout{display:none}
+.tb{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr) minmax(0,.7fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,.8fr);border-top:1.5px solid var(--ink);margin:0}
+.tb div{padding:8px 10px;border-left:1px solid var(--rule);min-width:0}
+.tb div:first-child{border-left:0}
+.tb dt{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.tb dd{margin:0;font-family:var(--mono);font-size:.74rem;font-weight:500;overflow-wrap:anywhere}
+@media (max-width:620px){
+  .tb{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tb div:nth-child(4){border-left:0}
+  .tb div:nth-child(n+4){border-top:1px solid var(--rule)}
+}
+
+/* garment flats (shared by hero, cards, dialog, bag, fit guide) */
+.flat .gf{fill:var(--g);stroke:var(--gl);stroke-width:1.6;stroke-linejoin:round}
+.flat .ln{fill:none;stroke:var(--gl);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.flat .sh{fill:rgba(0,0,0,.2);stroke:var(--gl);stroke-width:1.2;stroke-linejoin:round}
+.flat .st{fill:none;stroke:var(--gl);stroke-width:.9;stroke-dasharray:2.4 2.2;opacity:.75}
+.flat .rib{fill:none;stroke:var(--gl);stroke-dasharray:1 4.5;opacity:.45}
+.flat .bt{fill:var(--gl);opacity:.85}
+.draw .gf,.draw .ln{stroke-dasharray:1 1;stroke-dashoffset:1;animation:draw 1.4s var(--ease) forwards}
+.draw .gf{fill-opacity:0;animation:draw 1.4s var(--ease) forwards,fillin .7s ease .8s forwards}
+.draw .st,.draw .rib,.draw .bt,.draw .sh{animation:fadein .6s ease 1s backwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fillin{to{fill-opacity:1}}
+@keyframes fadein{from{opacity:0}}
+
+/* ---------- sections ---------- */
+.sec{padding-block:clamp(56px,8vw,112px)}
+.sec.alt{background:var(--panel-2);border-block:1px solid var(--rule)}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:36px}
+.sec-head > div{display:grid;gap:14px;min-width:0}
+.sec-head h2{font-family:var(--display);font-stretch:68%;font-weight:850;font-size:clamp(2.5rem,5.4vw,4.6rem);line-height:.9;text-transform:uppercase}
+.sec-head .lede{justify-self:end}
+@media (max-width:760px){.sec-head{grid-template-columns:minmax(0,1fr)}.sec-head .lede{justify-self:start}}
+
+/* ---------- shop ---------- */
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:2px;background:var(--panel-2);cursor:pointer;font-family:var(--mono);font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;transition:background-color .2s,color .2s,border-color .2s}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.color-chip{border-color:var(--chalk);color:var(--chalk)}
+.result-count{font-family:var(--mono);font-size:.74rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px}
+@media (max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.grid{gap:24px 12px}}
+.card{display:flex;flex-direction:column;min-width:0}
+.card-media{position:relative;display:block;width:100%;aspect-ratio:4/5;padding:0;background:var(--panel);border:1px solid var(--rule);border-radius:2px;cursor:pointer;overflow:hidden;transition:border-color .2s}
+.card-media:hover{border-color:var(--ink)}
+.card-media .flat{position:absolute;left:8%;top:10%;width:84%;height:80%;transition:transform .6s var(--ease)}
+.card-media:hover .flat{transform:translateY(-6px) rotate(-1.5deg)}
+.card.is-out .card-media .flat{opacity:.5;filter:grayscale(.6)}
+.tag{position:absolute;left:10px;top:10px;padding:4px 8px;background:var(--panel-2);border:1px solid var(--rule);font-family:var(--mono);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.tag.low{color:var(--mark);border-color:currentColor}
+.tag.out{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.style-no{position:absolute;right:10px;bottom:9px;font-family:var(--mono);font-size:.64rem;color:var(--ink-2)}
+.view-hint{position:absolute;left:10px;bottom:9px;font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);opacity:0;transform:translateY(4px);transition:opacity .25s,transform .35s var(--ease)}
+.card-media:hover .view-hint,.card-media:focus-visible .view-hint{opacity:1;transform:none}
+.card-body{display:grid;gap:8px;padding-top:12px}
+.card-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0}
+.card h3{font-family:var(--body);font-weight:600;font-size:1.02rem;line-height:1.25;min-width:0}
+.price{font-family:var(--mono);font-size:.88rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spec{color:var(--ink-2);font-size:.86rem;line-height:1.35}
+.swatches{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.sw{width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;display:grid;place-items:center}
+.sw::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);transition:transform .2s var(--ease)}
+.sw:hover::before{transform:scale(1.12)}
+.sw[aria-checked="true"]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cname{font-family:var(--mono);font-size:.72rem;color:var(--ink-2);white-space:nowrap}
+.stockbar{position:relative;height:3px;background:var(--rule);overflow:hidden}
+.stockbar i{position:absolute;inset:0 auto 0 0;width:calc(var(--p) * 100%);background:var(--ink)}
+.empty{padding:48px 0;text-align:center;color:var(--ink-2)}
+
+/* ---------- drop band ---------- */
+.drop{background:var(--band);color:var(--on-band);padding-block:clamp(56px,8vw,104px)}
+.drop .eyebrow{color:var(--on-band-2)}
+.drop-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 64px;align-items:center}
+.drop h2{font-family:var(--display);font-stretch:66%;font-weight:900;font-size:clamp(2.8rem,6vw,5.2rem);line-height:.9;text-transform:uppercase;margin:14px 0 18px}
+.drop p.copy{color:var(--on-band-2);max-width:44ch}
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid rgba(255,255,255,.18);margin-bottom:20px}
+.count div{padding:14px 12px;border-left:1px solid rgba(255,255,255,.18);min-width:0}
+.count div:first-child{border-left:0}
+.count b{display:block;font-family:var(--mono);font-weight:500;font-size:clamp(1.9rem,4.4vw,3.2rem);line-height:1;font-variant-numeric:tabular-nums}
+.count span{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--on-band-2)}
+.open-now{font-family:var(--mono);font-size:1.1rem;margin-bottom:20px}
+.signup{display:flex;gap:10px;flex-wrap:wrap}
+.signup input{flex:1 1 220px;min-width:0;min-height:48px;padding:0 14px;border:1.5px solid var(--on-band-2);border-radius:2px;background:transparent;color:var(--on-band);font:inherit}
+.signup input::placeholder{color:var(--on-band-2)}
+.signup input:focus{outline:none;border-color:var(--on-band)}
+.form-msg{margin-top:12px;min-height:1.4em;font-size:.92rem;color:var(--on-band)}
+.form-msg[data-state="error"]{color:#FF9B87}
+@media (max-width:860px){.drop-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- dye book ---------- */
+.dyes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+@media (max-width:1060px){.dyes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.dyes{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.dye{display:grid;gap:10px;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+.dye-sw{display:block;aspect-ratio:3/4;background-color:var(--c);position:relative;
+  --zz:12px;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--zz) 100%;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--zz) 100%;
+  transition:transform .5s var(--ease)}
+.dye-sw::before{content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(100deg,rgba(255,255,255,.14),rgba(255,255,255,0) 38%,rgba(0,0,0,.14)),
+    repeating-linear-gradient(45deg,rgba(0,0,0,.07) 0 1px,transparent 1px 4px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;opacity:.7}
+.dye-sw::after{content:"";position:absolute;left:10px;right:10px;top:12px;border-top:1.5px dashed rgba(255,255,255,.45)}
+.dye:hover .dye-sw{transform:translateY(-4px)}
+.dye-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dye-name{font-weight:600;font-size:1.02rem}
+.dye-code{font-family:var(--mono);font-size:.7rem;color:var(--ink-2)}
+.dye-note{font-size:.86rem;line-height:1.4;color:var(--ink-2)}
+.dye-count{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--chalk);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- fit guide ---------- */
+.fit-controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:20px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden}
+.seg button{min-height:38px;padding:0 14px;border:0;background:transparent;cursor:pointer;font-family:var(--mono);font-size:.72rem;letter-spacing:.07em;text-transform:uppercase}
+.seg button + button{border-left:1.5px solid var(--ink)}
+.seg button[aria-selected="true"],.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.fit-body{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px 40px;align-items:center}
+.fit-fig{margin:0;background:var(--panel);border:1px solid var(--rule);aspect-ratio:1/1;display:grid;place-items:center;padding:16px}
+.fit-fig svg{width:100%;height:100%}
+.ms{stroke:var(--chalk);stroke-width:2;fill:none;stroke-linecap:round}
+.ms-c{fill:var(--chalk)}
+.ms-t{fill:var(--on-chalk);font-family:var(--mono);font-size:11px;font-weight:500}
+.table-wrap{overflow-x:auto;min-width:0}
+.fit table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:420px}
+.fit th,.fit td{padding:13px 10px;border-bottom:1px solid var(--rule);text-align:center;font-family:var(--mono);font-size:.88rem}
+.fit thead th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:500;border-bottom:1.5px solid var(--ink)}
+.fit tbody th{text-align:left;font-family:var(--body);font-weight:500;font-size:.95rem;white-space:nowrap}
+.fit thead th:first-child{text-align:left}
+.key{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:10px;border-radius:50%;background:var(--chalk);color:var(--on-chalk);font-family:var(--mono);font-size:.7rem}
+.fit-notes{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:16px;color:var(--ink-2);font-size:.92rem}
+.fit-notes .tol{font-family:var(--mono);font-size:.74rem}
+@media (max-width:820px){.fit-body{grid-template-columns:minmax(0,1fr)}.fit-fig{max-width:340px}}
+
+/* ---------- how it's made ---------- */
+.made-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px 72px;align-items:start}
+.made-intro{display:grid;gap:18px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 96px)}
+.made-intro h2{font-family:var(--display);font-stretch:68%;font-weight:850;font-size:clamp(2.5rem,5.4vw,4.6rem);line-height:.9;text-transform:uppercase}
+.made-intro p{color:var(--ink-2);max-width:48ch}
+.seam-fig{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:.72rem;color:var(--ink-2)}
+.seam-fig svg{width:120px;height:44px;flex:none}
+.seam-fig .s1{fill:var(--panel);stroke:var(--ink);stroke-width:1.4}
+.seam-fig .s2{fill:none;stroke:var(--chalk);stroke-width:1.4;stroke-dasharray:3 2.4}
+.woven{position:relative;display:grid;justify-items:center;gap:8px;width:min(100%,300px);padding:20px 30px 16px;background:var(--band);color:var(--on-band);text-align:center;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+.woven::before,.woven::after{content:"";position:absolute;top:8px;bottom:8px;border-left:1.5px dashed rgba(255,255,255,.35)}
+.woven::before{left:10px}.woven::after{right:10px}
+.w-brand{font-family:var(--display);font-stretch:70%;font-weight:900;font-size:1.9rem;letter-spacing:.14em;line-height:1}
+.w-run{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+.w-care{display:flex;gap:8px;color:var(--on-band-2)}
+.w-care svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
+.w-origin{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--on-band-2)}
+.steps{list-style:none;margin:0;padding:0;display:grid;counter-reset:step;position:relative}
+.steps::before{content:"";position:absolute;left:21px;top:22px;bottom:22px;width:6px;border-left:1.5px dashed var(--chalk);border-right:1.5px dashed var(--chalk)}
+.steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:20px;padding-block:20px;counter-increment:step}
+.steps li::before{content:counter(step,decimal-leading-zero);position:relative;display:grid;place-items:center;width:48px;height:48px;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper);font-family:var(--mono);font-size:.82rem;font-weight:500}
+.steps h3{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:1.6rem;text-transform:uppercase;line-height:1;margin:10px 0 8px}
+.steps p{color:var(--ink-2);max-width:52ch}
+@media (max-width:860px){.made-grid{grid-template-columns:minmax(0,1fr)}.made-intro{position:static}}
+
+/* ---------- footer ---------- */
+.site-foot{padding-top:clamp(56px,7vw,88px);border-top:1px solid var(--rule);overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
+.foot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr);gap:32px}
+.foot-title{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-bottom:12px}
+.site-foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.site-foot ul a{text-decoration:none;font-size:.95rem}
+.site-foot ul a:hover{text-decoration:underline;text-underline-offset:3px}
+.foot-note{font-size:.9rem;color:var(--ink-2);max-width:40ch;justify-self:end;border:1px dashed var(--rule);padding:14px 16px;height:fit-content}
+.giant{font-family:var(--display);font-stretch:62%;font-weight:900;font-size:clamp(5rem,29vw,24rem);line-height:.78;letter-spacing:.01em;text-align:center;color:transparent;-webkit-text-stroke:1.5px var(--ink);margin:56px 0 0;user-select:none}
+.foot-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:18px 24px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+@media (max-width:820px){.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.foot-note{grid-column:1/-1;justify-self:start}}
+
+/* ---------- dialogs ---------- */
+dialog{padding:0;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(8,10,12,.5)}
+.pd{width:min(980px,calc(100% - 32px));max-width:none;max-height:calc(100% - 32px);overflow:auto}
+.pd[open]{animation:pop .35s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.985)}}
+.pd-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.pd-media{position:relative;background:var(--panel);min-height:420px;border-right:1px solid var(--rule)}
+.pd-media .flat{position:absolute;left:10%;top:10%;width:80%;height:80%}
+.pd-media .style-no{left:14px;right:auto;bottom:12px}
+.pd-info{display:grid;gap:18px;align-content:start;padding:28px 28px 32px;min-width:0}
+.pd-close{position:absolute;top:10px;right:10px;z-index:2;width:40px;height:40px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);cursor:pointer;font-size:1.2rem;line-height:1}
+.pd-close:hover{background:var(--ink);color:var(--paper)}
+.pd h2{font-family:var(--display);font-stretch:70%;font-weight:850;font-size:clamp(2rem,4vw,2.8rem);line-height:.95;text-transform:uppercase;padding-right:40px}
+.pd-price{font-family:var(--mono);font-size:1.1rem;font-variant-numeric:tabular-nums}
+.pd-blurb{color:var(--ink-2)}
+.pd fieldset{border:0;margin:0;padding:0;display:grid;gap:10px;min-width:0}
+.pd legend{padding:0;margin-bottom:10px;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.pd legend b{color:var(--ink);font-weight:500}
+.pd fieldset{position:relative}
+.fit-link{position:absolute;right:0;top:0;font-family:var(--mono);font-size:.72rem;color:var(--chalk);text-underline-offset:3px}
+.sizes{display:flex;flex-wrap:wrap;gap:8px}
+.size{position:relative}
+.size input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.size .box{display:grid;place-items:center;min-width:52px;height:44px;padding:0 12px;border:1.5px solid var(--rule);border-radius:2px;font-family:var(--mono);font-size:.84rem;transition:border-color .15s,background-color .15s}
+.size input:hover + .box{border-color:var(--ink)}
+.size input:checked + .box{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.size input:focus-visible + .box{outline:2px solid var(--chalk);outline-offset:2px}
+.size.out .box{color:var(--ink-2);text-decoration:line-through;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--rule) 6px 7px)}
+.size.out input{cursor:not-allowed}
+.pd-stock{font-family:var(--mono);font-size:.74rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pd-stock.low{color:var(--mark)}
+.specs{margin:0;border-top:1px solid var(--rule)}
+.specs div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.specs dt{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding-top:2px}
+.specs dd{margin:0;font-size:.92rem}
+@media (max-width:760px){
+  .pd-grid{grid-template-columns:minmax(0,1fr)}
+  .pd-media{min-height:0;aspect-ratio:4/3;border-right:0;border-bottom:1px solid var(--rule)}
+  .pd-info{padding:22px 18px 26px}
+}
+
+.sheet{margin:0 0 0 auto;inset:0 0 0 auto;width:min(440px,100%);max-width:100%;height:100%;max-height:100%;border:0;border-left:1.5px solid var(--ink);border-radius:0}
+.sheet[open]{display:flex;flex-direction:column;animation:slide .4s var(--ease)}
+@keyframes slide{from{transform:translateX(100%)}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 16px) calc(env(safe-area-inset-right,0px) + 18px) 16px 20px;border-bottom:1px solid var(--rule)}
+.sheet-head h2{font-family:var(--display);font-stretch:70%;font-weight:850;font-size:1.9rem;text-transform:uppercase;line-height:1}
+.sheet-head .pd-close{position:static}
+.bag-list{list-style:none;margin:0;padding:0 calc(env(safe-area-inset-right,0px) + 18px) 0 20px;flex:1;overflow:auto}
+.bag-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;padding-block:16px;border-bottom:1px solid var(--rule);align-items:start}
+.bag-thumb{width:72px;height:84px;background:var(--panel);border:1px solid var(--rule);display:grid;place-items:center}
+.bag-thumb .flat{width:62px;height:62px}
+.bag-name{font-weight:600;line-height:1.25}
+.bag-opt{font-family:var(--mono);font-size:.74rem;color:var(--ink-2);margin-top:2px}
+.qty{display:inline-flex;align-items:center;margin-top:10px;border:1px solid var(--rule);border-radius:2px}
+.qty button{width:32px;height:32px;border:0;background:transparent;cursor:pointer;font-size:1rem}
+.qty button:hover{background:var(--panel)}
+.qty output{min-width:28px;text-align:center;font-family:var(--mono);font-size:.84rem;font-variant-numeric:tabular-nums}
+.bag-right{display:grid;justify-items:end;gap:6px}
+.bag-empty{display:grid;gap:16px;justify-items:start;padding:28px calc(env(safe-area-inset-right,0px) + 18px) 28px 20px}
+.bag-empty p{color:var(--ink-2)}
+.bag-foot{display:grid;gap:14px;padding:18px calc(env(safe-area-inset-right,0px) + 18px) calc(env(safe-area-inset-bottom,0px) + 20px) 20px;border-top:1.5px solid var(--ink);background:var(--panel-2)}
+.ship-msg{font-size:.9rem}
+.ship-bar{height:4px;background:var(--rule);position:relative;overflow:hidden}
+.ship-bar i{position:absolute;inset:0 auto 0 0;width:calc(var(--p) * 100%);background:var(--chalk);transition:width .5s var(--ease)}
+.subtotal{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:.82rem;letter-spacing:.06em;text-transform:uppercase}
+.subtotal b{font-size:1.15rem;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
+.checkout-msg{font-size:.86rem;color:var(--ink-2);border-left:3px solid var(--chalk);padding:4px 0 4px 12px}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="announce">
+  <div class="wrap">
+    <span>Run 07 is live · 200 pieces per style</span>
+    <span class="opt">Free shipping over $150</span>
+    <span class="opt"><a href="#drop">Run 08 opens Fri, Dec 4</a></span>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="wordmark" href="#top" aria-label="FELLED, home">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 4v14M14 4v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.2 1.8"/></svg>
+      FELLED
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#shop">Shop</a>
+      <a href="#dye">Dye book</a>
+      <a href="#fit">Fit guide</a>
+      <a href="#made">How it's made</a>
+      <a href="#drop">Run 08</a>
+    </nav>
+    <div class="head-actions">
+      <button class="bag-btn" id="bag-open" type="button" aria-label="Open bag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h16l-1.2 12.5H5.2z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>
+        <span>Bag</span>
+        <span class="badge" id="bag-count">0</span>
+      </button>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <span id="top"></span>
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Run 07 · Winter 2026</p>
+        <h1 id="hero-title"><span>Heavy cloth.</span><span>Small runs.</span><span class="stitched">Sewn twice.</span></h1>
+        <p class="lede">Everyday clothes in 450 GSM fleece and 12 oz canvas, made 200 pieces at a time. The long seams are flat-felled, so nothing frays. When a run sells out, it's gone.</p>
+        <div class="ctas">
+          <a class="btn primary" href="#shop">Shop Run 07</a>
+          <a class="btn ghost" href="#made">How it's made</a>
+        </div>
+        <dl class="hero-facts">
+          <div><dt>Per style</dt><dd>200 pieces</dd></div>
+          <div><dt>Ships</dt><dd>In 2 days</dd></div>
+          <div><dt>Returns</dt><dd>30 days, free</dd></div>
+        </dl>
+      </div>
+
+      <figure class="techpack" id="techpack">
+        <svg viewBox="0 0 600 400" id="tp-svg" role="img" aria-labelledby="tp-title">
+          <title id="tp-title">Technical drawing of the Loopback Hoodie, front view, size M, with callouts for the dropped shoulder, flat-felled seams, rib cuffs, double-layer hood, 450 GSM loopback fabric, kangaroo pocket and 7 cm rib hem. Half chest measures 64 cm.</title>
+          <g class="flat" id="tp-flat" transform="translate(170 36) scale(1.3)" style="--g:#56616B;--gl:#0E1114"></g>
+          <!-- chest dimension -->
+          <g>
+            <path class="tp-dim" d="M253 197 H399 M253 191 V203 M399 191 V203"/>
+            <path class="tp-dim" d="M261 192 L253 197 L261 202 M391 192 L399 197 L391 202"/>
+            <rect class="tp-dimbg" x="273" y="202" width="106" height="17"/>
+            <text class="tp-dimt" x="326" y="215" text-anchor="middle">½ CHEST 64 CM</text>
+          </g>
+          <!-- left callouts -->
+          <g class="tp-callout">
+            <polyline class="tp-lead" points="243,117 166,92 156,92"/><circle class="tp-dot" cx="243" cy="117" r="2.6"/>
+            <text class="tp-t" x="150" y="96" text-anchor="end">DROPPED SHOULDER</text>
+            <text class="tp-s" x="150" y="111" text-anchor="end">Seam sits 6 cm low</text>
+            <polyline class="tp-lead" points="252,147 166,172 156,172"/><circle class="tp-dot" cx="252" cy="147" r="2.6"/>
+            <text class="tp-t" x="150" y="176" text-anchor="end">FLAT-FELLED SEAMS</text>
+            <text class="tp-s" x="150" y="191" text-anchor="end">Stitched twice</text>
+            <polyline class="tp-lead" points="217,283 166,266 156,266"/><circle class="tp-dot" cx="217" cy="283" r="2.6"/>
+            <text class="tp-t" x="150" y="270" text-anchor="end">2×2 RIB CUFFS</text>
+            <text class="tp-s" x="150" y="285" text-anchor="end">Keep their grip</text>
+          </g>
+          <!-- right callouts -->
+          <g class="tp-callout">
+            <polyline class="tp-lead" points="357,58 452,48 462,48"/><circle class="tp-dot" cx="357" cy="58" r="2.6"/>
+            <text class="tp-t" x="468" y="52">DOUBLE HOOD</text>
+            <text class="tp-s" x="468" y="67">Holds its shape</text>
+            <polyline class="tp-lead" points="378,170 452,146 462,146"/><circle class="tp-dot" cx="378" cy="170" r="2.6"/>
+            <text class="tp-t" x="468" y="150">450 GSM FLEECE</text>
+            <text class="tp-s" x="468" y="165">Dense loopback</text>
+            <polyline class="tp-lead" points="368,231 452,232 462,232"/><circle class="tp-dot" cx="368" cy="231" r="2.6"/>
+            <text class="tp-t" x="468" y="236">POCKET</text>
+            <text class="tp-s" x="468" y="251">Bartacked corners</text>
+            <polyline class="tp-lead" points="388,303 452,312 462,312"/><circle class="tp-dot" cx="388" cy="303" r="2.6"/>
+            <text class="tp-t" x="468" y="316">7 CM RIB HEM</text>
+            <text class="tp-s" x="468" y="331">2×2 cotton rib</text>
+          </g>
+          <!-- scale bar + view label -->
+          <g>
+            <rect class="tp-scale" x="30" y="368" width="22.75" height="6"/>
+            <rect class="tp-scale-o" x="52.75" y="368" width="22.75" height="6"/>
+            <text class="tp-s" x="30" y="390">0</text>
+            <text class="tp-s" x="52.75" y="390" text-anchor="middle">10</text>
+            <text class="tp-s" x="75.5" y="390" text-anchor="middle">20 cm</text>
+            <text class="tp-s" x="323" y="356" text-anchor="middle">FRONT VIEW · SIZE M</text>
+          </g>
+        </svg>
+        <dl class="tb">
+          <div><dt>Style</dt><dd>FL-H07</dd></div>
+          <div><dt>Name</dt><dd>Loopback Hoodie</dd></div>
+          <div><dt>Run</dt><dd>07</dd></div>
+          <div><dt>Color</dt><dd>Slate</dd></div>
+          <div><dt>Tolerance</dt><dd>±1 cm</dd></div>
+          <div><dt>Sheet</dt><dd>1 of 6</dd></div>
+        </dl>
+      </figure>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section class="sec" id="shop" aria-labelledby="shop-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <div>
+          <p class="eyebrow">Run 07 · 6 styles</p>
+          <h2 id="shop-title">The run</h2>
+        </div>
+        <p class="lede">Each style is made once, in 200 pieces. The counter on every card is what's left of this run. Tap a piece for sizes, fabric and care.</p>
+      </header>
+      <div class="toolbar">
+        <div class="chips" id="cat-chips" role="group" aria-label="Filter by category"></div>
+        <div class="chips">
+          <button class="chip color-chip" id="color-chip" type="button" hidden></button>
+          <span class="result-count" id="result-count" aria-live="polite"></span>
+        </div>
+      </div>
+      <ul class="grid" id="grid"></ul>
+      <p class="empty" id="grid-empty" hidden>No styles match that filter in this run.</p>
+    </div>
+  </section>
+
+  <!-- DROP -->
+  <section class="drop" id="drop" aria-labelledby="drop-title">
+    <div class="wrap drop-grid">
+      <div>
+        <p class="eyebrow">Next run</p>
+        <h2 id="drop-title">Run 08 opens Friday, Dec 4</h2>
+        <p class="copy">10:00 ET. Four new styles at 200 pieces each, including a 16 oz canvas work coat and the Crew Sweat back in Moss. The alert list gets the link an hour early.</p>
+      </div>
+      <div>
+        <div class="count" id="countdown" aria-label="Time until Run 08 opens">
+          <div><b id="cd-d">--</b><span>Days</span></div>
+          <div><b id="cd-h">--</b><span>Hours</span></div>
+          <div><b id="cd-m">--</b><span>Min</span></div>
+          <div><b id="cd-s">--</b><span>Sec</span></div>
+        </div>
+        <p class="open-now" id="open-now" hidden>Run 08 is open now.</p>
+        <form class="signup" id="drop-form" novalidate>
+          <label class="sr" for="drop-email">Email address</label>
+          <input id="drop-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <button class="btn primary" type="submit">Get the drop alert</button>
+        </form>
+        <p class="form-msg" id="drop-msg" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DYE BOOK -->
+  <section class="sec" id="dye" aria-labelledby="dye-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <div>
+          <p class="eyebrow">Dye book</p>
+          <h2 id="dye-title">Six colors, dyed after sewing</h2>
+        </div>
+        <p class="lede">We dye finished garments, not rolls of fabric. Thread and cloth take the color together, so seams land a shade deeper and no two pieces fade the same way. Pick a color to see what comes in it.</p>
+      </header>
+      <ul class="dyes" id="dyes"></ul>
+    </div>
+  </section>
+
+  <!-- FIT GUIDE -->
+  <section class="sec alt fit" id="fit" aria-labelledby="fit-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <div>
+          <p class="eyebrow">Fit guide</p>
+          <h2 id="fit-title">Measured flat</h2>
+        </div>
+        <p class="lede">Lay your favorite piece flat and measure it the same way. Match the number, not the letter. Our tops run wide and a little short on purpose.</p>
+      </header>
+      <div class="fit-controls">
+        <div class="seg" role="tablist" aria-label="Garment" id="fit-tabs"></div>
+        <div class="seg" role="group" aria-label="Units">
+          <button type="button" id="unit-cm" aria-pressed="true">cm</button>
+          <button type="button" id="unit-in" aria-pressed="false">in</button>
+        </div>
+      </div>
+      <div class="fit-body" role="tabpanel" id="fit-panel">
+        <figure class="fit-fig" id="fit-fig"></figure>
+        <div class="table-wrap"><table id="fit-table"></table></div>
+      </div>
+      <div class="fit-notes"><p id="fit-note"></p><p class="tol">Tolerance ±1 cm · Measured before washing</p></div>
+    </div>
+  </section>
+
+  <!-- HOW IT'S MADE -->
+  <section class="sec" id="made" aria-labelledby="made-title">
+    <div class="wrap made-grid">
+      <div class="made-intro">
+        <p class="eyebrow">How it's made</p>
+        <h2 id="made-title">Named after the strongest seam</h2>
+        <p>A flat-felled seam folds two raw edges into each other and stitches them down twice. It's the seam on work shirts and old jeans, the one that outlasts the cloth around it. Every FELLED piece is built with it.</p>
+        <div class="seam-fig">
+          <svg viewBox="0 0 120 44" aria-hidden="true">
+            <path class="s1" d="M4 16 H74 Q82 16 82 22 Q82 28 74 28 H40"/>
+            <path class="s1" d="M116 28 H46 Q38 28 38 22 Q38 16 46 16 H80"/>
+            <path class="s2" d="M52 6 V38 M68 6 V38"/>
+          </svg>
+          <span>Cross-section: two folds,<br>two rows of stitching</span>
+        </div>
+        <div class="woven" role="img" aria-label="Woven label reading FELLED, Run 07, number 087 of 200, with care symbols. Sewn in Porto, 100% cotton.">
+          <span class="w-brand">FELLED</span>
+          <span class="w-run">Run 07 · No. 087 / 200</span>
+          <span class="w-care" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 7l2.2 12h13.6L21 7"/><path d="M3 7c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0"/><text x="12" y="16.6" font-size="6.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="IBM Plex Mono, monospace">30</text></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 4L21 20H3Z"/><path d="M6 7l12 15M18 7L6 22"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M3 8c4 3.2 14 3.2 18 0"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M3 18h18c0-5-2.5-9-8-9H8c-1.5 0-2.6 1-3 2.4z"/><circle cx="10" cy="14.5" r=".9" fill="currentColor"/><circle cx="14" cy="14.5" r=".9" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M5 5l14 14M19 5L5 19"/></svg>
+          </span>
+          <span class="w-origin">Sewn in Porto · 100% cotton</span>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><div><h3>Knit and weave</h3><p>Fleece is knitted slowly on loopback machines, which is why it feels dense. Canvas is woven in 12 and 13 oz weights. Both come from the same two mills every run.</p></div></li>
+        <li><div><h3>Cut</h3><p>Each style is cut in a single batch of 200, so every piece in the run matches the next one.</p></div></li>
+        <li><div><h3>Sew twice</h3><p>Every long seam is flat-felled: both edges folded into each other and stitched down twice. No raw edges inside, nothing to fray.</p></div></li>
+        <li><div><h3>Dye</h3><p>Finished pieces go into the dye bath. The thread takes color too, so the seams read a shade deeper than the cloth.</p></div></li>
+        <li><div><h3>Number</h3><p>Every label is numbered, 001 to 200. When the last one ships, the run is closed and the pattern goes back in the drawer.</p></div></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="foot-title">Shop</p>
+        <ul><li><a href="#shop">Run 07</a></li><li><a href="#dye">Dye book</a></li><li><a href="#drop">Run 08 alert</a></li></ul>
+      </div>
+      <div>
+        <p class="foot-title">Help</p>
+        <ul><li><a href="#fit">Fit guide</a></li><li><a href="#made">Care and making</a></li><li><a href="#top">Shipping and returns</a></li></ul>
+      </div>
+      <div>
+        <p class="foot-title">Follow</p>
+        <ul><li><a href="#top">Instagram</a></li><li><a href="#top">TikTok</a></li><li><a href="#drop">Newsletter</a></li></ul>
+      </div>
+      <p class="foot-note">This is a mock storefront. The brand, products, prices and stock counts are placeholders, and the bag and forms don't send anything.</p>
+    </div>
+    <p class="giant" aria-hidden="true">FELLED</p>
+    <div class="foot-base"><span>© 2026 FELLED</span><span>Heavy cloth. Small runs.</span></div>
+  </div>
+</footer>
+
+<!-- product dialog -->
+<dialog class="pd" id="pd" aria-labelledby="pd-title">
+  <div class="pd-grid">
+    <div class="pd-media" id="pd-media"></div>
+    <div class="pd-info">
+      <button class="pd-close" type="button" data-close aria-label="Close">✕</button>
+      <p class="eyebrow" id="pd-eyebrow"></p>
+      <h2 id="pd-title"></h2>
+      <p class="pd-price" id="pd-price"></p>
+      <p class="pd-blurb" id="pd-blurb"></p>
+      <fieldset>
+        <legend>Color: <b id="pd-color-name"></b></legend>
+        <div class="swatches" id="pd-colors" role="radiogroup" aria-label="Color"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Size</legend>
+        <a href="#fit" class="fit-link" id="pd-fit-link">Fit guide</a>
+        <div class="sizes" id="pd-sizes"></div>
+      </fieldset>
+      <button class="btn primary block" id="pd-add" type="button">Choose a size</button>
+      <p class="pd-stock" id="pd-stock"></p>
+      <dl class="specs" id="pd-specs"></dl>
+    </div>
+  </div>
+</dialog>
+
+<!-- bag sheet -->
+<dialog class="sheet" id="bag" aria-labelledby="bag-title">
+  <div class="sheet-head">
+    <h2 id="bag-title">Bag <span id="bag-title-count"></span></h2>
+    <button class="pd-close" type="button" data-close aria-label="Close bag">✕</button>
+  </div>
+  <ul class="bag-list" id="bag-list"></ul>
+  <div class="bag-empty" id="bag-empty">
+    <p>Your bag is empty. Run 07 has six styles, and most are still in stock.</p>
+    <a class="btn ghost" href="#shop" data-close>Shop Run 07</a>
+  </div>
+  <div class="bag-foot" id="bag-foot">
+    <p class="ship-msg" id="ship-msg"></p>
+    <div class="ship-bar" aria-hidden="true"><i id="ship-bar"></i></div>
+    <div class="subtotal"><span>Subtotal</span><b id="subtotal">$0</b></div>
+    <button class="btn primary block" type="button" id="checkout">Checkout</button>
+    <p class="checkout-msg" id="checkout-msg" hidden>Checkout isn't connected on this mock site. On the real store, this button hands off to Shopify or Stripe.</p>
+  </div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- edit your brand's products and colors here ---------- */
+const COLORS = {
+  bone:  {name:'Bone',  hex:'#E3DDD0', line:'#1A1B1F', code:'GD-01', note:'Undyed cotton, washed once. Warms up as it ages.'},
+  moss:  {name:'Moss',  hex:'#6C7355', line:'#14160F', code:'GD-03', note:'Our most-made color. Fades toward olive.'},
+  ochre: {name:'Ochre', hex:'#BE9441', line:'#1A1408', code:'GD-04', note:'Dyed in two baths for depth.'},
+  rust:  {name:'Rust',  hex:'#9C4E30', line:'#160B06', code:'GD-05', note:'The seams take it a full shade darker.'},
+  slate: {name:'Slate', hex:'#56616B', line:'#0E1114', code:'GD-06', note:'Blue-gray, close to wet stone.'},
+  ink:   {name:'Ink',   hex:'#262A3B', line:'#A3A9C2', code:'GD-07', note:'Nearly black. Holds its color longest.'}
+};
+
+const CARE = 'Wash cold, inside out. Hang dry. Expect about 3% shrink on the first wash, then it stops.';
+const MADE = 'Cut and sewn in Porto, Portugal. Dyed after sewing.';
+const RUN = 'Run 07';
+
+const PRODUCTS = [
+  {id:'hoodie', name:'Loopback Hoodie', style:'FL-H07', cat:'Tops', price:138, stock:58, run:200, shape:'hoodie',
+   colors:['slate','rust','bone'], sizes:['XS','S','M','L','XL'], out:['XS'], fit:'hoodie',
+   fabric:'450 GSM loopback cotton', cut:'Boxy, dropped shoulder', weight:'About 820 g in M',
+   blurb:'Our heaviest top. Dense loopback fleece that holds its shape, a double-layer hood that stands up on its own, and a pocket bartacked at every corner.'},
+  {id:'tee', name:'Boxy Tee', style:'FL-T07', cat:'Tops', price:58, stock:131, run:200, shape:'tee',
+   colors:['bone','moss','ink'], sizes:['XS','S','M','L','XL'], out:[], fit:'tee',
+   fabric:'300 GSM cotton jersey', cut:'Wide body, cropped at the hip', weight:'About 260 g in M',
+   blurb:"A wide, short tee in thick jersey with a 3 cm rib collar that doesn't ripple after washing."},
+  {id:'chore', name:'Chore Jacket', style:'FL-J07', cat:'Outerwear', price:210, stock:23, run:200, shape:'jacket',
+   colors:['moss','ink'], sizes:['XS','S','M','L','XL'], out:['XL'], fit:'hoodie',
+   fabric:'12 oz cotton canvas', cut:'Straight, room for the hoodie underneath', weight:'About 900 g in M',
+   blurb:'A four-pocket work jacket in stiff canvas, cut roomy enough to wear over the hoodie. Corozo buttons and felled seams throughout.'},
+  {id:'trouser', name:'Carpenter Trouser', style:'FL-P07', cat:'Bottoms', price:148, stock:87, run:200, shape:'trouser',
+   colors:['bone','ink','ochre'], sizes:['28','30','32','34','36'], out:['36'], fit:'trouser',
+   fabric:'13 oz cotton duck canvas', cut:'Wide straight leg, mid rise', weight:'About 780 g in 32',
+   blurb:'Wide carpenter pants with a double knee, hammer loop and ruler pocket. Stiff at first, broken in by week three.'},
+  {id:'crew', name:'Crew Sweat', style:'FL-C07', cat:'Tops', price:118, stock:0, run:200, shape:'crew',
+   colors:['slate','moss'], sizes:['XS','S','M','L','XL'], out:[], fit:'hoodie',
+   fabric:'400 GSM loopback cotton', cut:'Relaxed, dropped shoulder', weight:'About 700 g in M',
+   blurb:"The hoodie's fleece in a plain crew neck with a V insert at the collar. Run 07 sold out in nine days."},
+  {id:'cap', name:'Six-Panel Cap', style:'FL-A07', cat:'Headwear', price:42, stock:112, run:200, shape:'cap',
+   colors:['ochre','ink','bone'], sizes:['One size'], out:[], fit:null,
+   fabric:'Washed cotton twill', cut:'Unstructured, brass-buckle strap', weight:'About 90 g',
+   blurb:'Six panels of washed twill with a low crown and a brass-buckle strap. No buckram, so it folds into a pocket.'}
+];
+
+const FREE_SHIP = 150;
+const DROP_AT = new Date('2026-12-04T10:00:00-05:00');
+const BAG_KEY = 'felled-bag-v1';
+
+/* ---------- garment flats (240 × 240 drawings) ---------- */
+const CUFFS = '<path class="ln" d="M26 178 H46 M194 178 H214 M66 196 H174"/><path class="rib" stroke-width="16" d="M67 205 H173"/><path class="rib" stroke-width="20" d="M27 189 H46 M194 189 H213"/><path class="ln" d="M56 62 Q66 86 64 108 M184 62 Q174 86 176 108"/>';
+const SWEAT_BODY = (nl, nr, dip) => `<path class="gf" d="M${nl} ${nl===90?52:50} L56 62 L26 178 L28 200 L48 200 L46 178 L64 108 L66 196 L66 214 L174 214 L174 196 L176 108 L194 178 L192 200 L212 200 L214 178 L184 62 L${nr} ${nr===150?52:50} Q120 ${dip} ${nl} ${nl===90?52:50} Z"/>`;
+const SHAPES = {
+  tee:
+    '<path class="gf" d="M92 36 L58 48 L18 92 L36 110 L62 96 L62 206 L178 206 L178 96 L204 110 L222 92 L182 48 L148 36 Q120 66 92 36 Z"/>' +
+    '<path class="sh" d="M92 36 Q120 46 148 36 Q120 66 92 36 Z"/>' +
+    '<path class="ln" d="M86 38 Q120 76 154 38"/>' +
+    '<path class="ln" d="M58 48 Q66 72 62 96 M182 48 Q174 72 178 96"/>' +
+    '<path class="st" d="M66 199 H174 M22 88 L40 106 M218 88 L200 106"/>',
+  hoodie:
+    SWEAT_BODY(90, 150, 72) + CUFFS +
+    '<path class="ln" d="M72 196 L88 150 H152 L168 196"/><path class="st" d="M77 196 L91 155 H149 L163 196"/>' +
+    '<path class="gf" d="M90 54 C80 18 106 6 120 6 C134 6 160 18 150 54 L120 78 Z"/>' +
+    '<path class="sh" d="M101 60 C98 34 108 22 120 22 C132 22 142 34 139 60 L120 75 Z"/>' +
+    '<path class="st" d="M120 8 V20"/>' +
+    '<path class="ln" d="M113 74 V108 M127 74 V106"/><path class="ln" stroke-width="3.2" d="M113 108 v6 M127 106 v6"/>',
+  crew:
+    SWEAT_BODY(92, 148, 80) + CUFFS +
+    '<path class="sh" d="M92 50 Q120 58 148 50 Q120 80 92 50 Z"/>' +
+    '<path class="ln" d="M84 53 Q120 92 156 53"/><path class="rib" stroke-width="6" d="M90 52 Q120 86 150 52"/>' +
+    '<path class="ln" d="M114 74 L120 84 L126 74"/>',
+  jacket:
+    '<path class="gf" d="M88 40 L54 50 L30 196 L50 198 L64 104 L64 210 L176 210 L176 104 L190 198 L210 196 L186 50 L152 40 Q120 52 88 40 Z"/>' +
+    '<path class="ln" d="M124 48 V210"/>' +
+    '<path class="ln" d="M54 50 Q66 76 64 104 M186 50 Q174 76 176 104 M32 184 L52 186 M208 184 L188 186"/>' +
+    '<path class="gf" d="M88 40 Q120 28 152 40 Q120 48 88 40 Z"/>' +
+    '<path class="gf" d="M88 40 L101 80 L118 64 L120 47 Q104 46 88 40 Z"/>' +
+    '<path class="gf" d="M152 40 L139 80 L122 64 L120 47 Q136 46 152 40 Z"/>' +
+    '<path class="ln" d="M74 92 H104 V124 H74 Z M70 146 H108 V192 H70 Z M132 146 H170 V192 H132 Z"/>' +
+    '<path class="st" d="M74 98 H104 M70 152 H108 M132 152 H170 M66 203 H174"/>' +
+    '<circle class="bt" cx="120" cy="90" r="3.2"/><circle class="bt" cx="120" cy="116" r="3.2"/><circle class="bt" cx="120" cy="142" r="3.2"/><circle class="bt" cx="120" cy="168" r="3.2"/><circle class="bt" cx="120" cy="194" r="3.2"/>',
+  trouser:
+    '<path class="gf" d="M64 26 H176 V40 L184 224 H126 L120 104 L114 224 H56 L64 40 Z"/>' +
+    '<path class="ln" d="M64 40 H176 M84 40 Q82 66 66 76 M156 40 Q158 66 174 76"/>' +
+    '<path class="ln" d="M60 132 H118 M58 180 H116 M122 132 H180 M124 180 H182"/>' +
+    '<path class="ln" d="M160 100 H178 L180 146 H160 Z M61 102 Q50 110 60 118"/>' +
+    '<path class="ln" stroke-width="3" d="M76 24 V42 M102 24 V42 M138 24 V42 M164 24 V42"/>' +
+    '<path class="st" d="M112 40 V90 Q112 100 120 102 M57 217 H113 M127 217 H183 M60 136 H118 M124 136 H180"/>' +
+    '<circle class="bt" cx="120" cy="33" r="3"/>',
+  cap:
+    '<g transform="translate(0 14)">' +
+    '<path class="gf" d="M62 140 C60 86 88 58 120 58 C152 58 180 86 178 140 Z"/>' +
+    '<path class="ln" d="M120 58 V140 M120 58 C102 78 94 108 94 140 M120 58 C138 78 146 108 146 140"/>' +
+    '<circle class="ln" cx="104" cy="88" r="2"/><circle class="ln" cx="136" cy="88" r="2"/>' +
+    '<rect class="sh" x="108" y="106" width="24" height="15" rx="1"/>' +
+    '<path class="gf" d="M48 140 C72 128 168 128 192 140 C184 172 56 172 48 140 Z"/>' +
+    '<path class="st" d="M57 146 C80 136 160 136 183 146 M63 154 C86 146 154 146 177 154"/>' +
+    '<circle class="bt" cx="120" cy="58" r="4.5"/>' +
+    '</g>'
+};
+
+/* ---------- fit guide data (cm) ---------- */
+const FIT = {
+  hoodie: {label:'Hoodie', shape:'hoodie', sizes:['XS','S','M','L','XL'],
+    rows:[['A','Chest width',[58,61,64,67,70]],['B','Body length',[66,68,70,72,74]],['C','Sleeve',[60,61.5,63,64.5,66]]],
+    lines:{A:[[64,118],[176,118]],B:[[140,58],[140,214]],C:[[192,60],[222,176]]},
+    note:'Boxy through the body with a dropped shoulder. Size down for a closer fit. Same block as the Crew Sweat and Chore Jacket.'},
+  tee: {label:'Tee', shape:'tee', sizes:['XS','S','M','L','XL'],
+    rows:[['A','Chest width',[54,57,60,63,66]],['B','Body length',[64,66,68,70,72]],['C','Sleeve',[21,22,23,24,25]]],
+    lines:{A:[[62,104],[178,104]],B:[[140,40],[140,206]],C:[[187,43],[227,87]]},
+    note:'Wide and a little short, made to sit at the hip. Take your usual size.'},
+  trouser: {label:'Trouser', shape:'trouser', sizes:['28','30','32','34','36'],
+    rows:[['A','Waist',[71,76,81,86,91]],['B','Inseam',[81,81,81,81,81]],['C','Leg opening',[24,24.5,25,25.5,26]]],
+    lines:{A:[[64,33],[176,33]],B:[[112,108],[106,222]],C:[[56,232],[114,232]]},
+    note:"Wide straight leg, mid rise. The canvas softens after a few washes but doesn't stretch, so buy your true waist."}
+};
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const byId = id => PRODUCTS.find(p => p.id === id);
+const money = n => '$' + n.toLocaleString('en-US');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function flat(shape, colorKey, cls = '') {
+  const c = COLORS[colorKey];
+  return `<svg class="flat ${cls}" viewBox="0 0 240 240" style="--g:${c.hex};--gl:${c.line}" aria-hidden="true" focusable="false">${SHAPES[shape]}</svg>`;
+}
+function setFlatColor(svg, colorKey) {
+  const c = COLORS[colorKey];
+  svg.style.setProperty('--g', c.hex);
+  svg.style.setProperty('--gl', c.line);
+}
+function swatchButtons(keys, selected, scope) {
+  return keys.map(k => `<button type="button" class="sw" role="radio" aria-checked="${k === selected}" aria-label="${COLORS[k].name}" title="${COLORS[k].name}" data-color="${k}" data-scope="${scope}" style="--c:${COLORS[k].hex}"></button>`).join('');
+}
+
+/* ---------- hero drawing ---------- */
+const tpFlat = $('#tp-flat');
+tpFlat.innerHTML = SHAPES.hoodie;
+if (!reduceMotion.matches) {
+  tpFlat.querySelectorAll('.gf, .ln').forEach(el => el.setAttribute('pathLength', '1'));
+  tpFlat.classList.add('draw');
+}
+const techpack = $('#techpack'), tpSvg = $('#tp-svg');
+const narrowMQ = window.matchMedia('(max-width: 560px)');
+function fitHero() {
+  techpack.classList.toggle('narrow', narrowMQ.matches);
+  tpSvg.setAttribute('viewBox', narrowMQ.matches ? '170 30 300 330' : '0 0 600 400');
+}
+fitHero();
+narrowMQ.addEventListener('change', fitHero);
+
+/* ---------- state + storage ---------- */
+const state = {cat: 'All', color: null, cardColor: {}, bag: loadBag()};
+function loadBag() {
+  try {
+    const v = JSON.parse(localStorage.getItem(BAG_KEY) || '[]');
+    return Array.isArray(v) ? v.filter(i => byId(i.id) && COLORS[i.color] && i.qty > 0) : [];
+  } catch (e) { return []; }
+}
+function saveBag() { try { localStorage.setItem(BAG_KEY, JSON.stringify(state.bag)); } catch (e) {} }
+
+/* ---------- shop ---------- */
+const CATS = ['All', ...new Set(PRODUCTS.map(p => p.cat))];
+const grid = $('#grid'), catChips = $('#cat-chips'), colorChip = $('#color-chip');
+
+function renderChips() {
+  catChips.innerHTML = CATS.map(c => `<button type="button" class="chip" data-cat="${c}" aria-pressed="${state.cat === c}">${c}</button>`).join('');
+  if (state.color) {
+    const c = COLORS[state.color];
+    colorChip.hidden = false;
+    colorChip.innerHTML = `<i style="--c:${c.hex}"></i>${c.name} <span aria-hidden="true">✕</span>`;
+    colorChip.setAttribute('aria-label', `Clear color filter: ${c.name}`);
+  } else {
+    colorChip.hidden = true;
+  }
+}
+
+function stockTag(p) {
+  if (p.stock === 0) return '<span class="tag out">Sold out</span>';
+  if (p.stock <= 30) return `<span class="tag low">Only ${p.stock} left</span>`;
+  return `<span class="tag">${p.stock} of ${p.run} left</span>`;
+}
+
+function renderGrid() {
+  const list = PRODUCTS.filter(p => (state.cat === 'All' || p.cat === state.cat) && (!state.color || p.colors.includes(state.color)));
+  grid.innerHTML = list.map(p => {
+    if (state.color && p.colors.includes(state.color)) state.cardColor[p.id] = state.color;
+    const ck = state.cardColor[p.id] || p.colors[0];
+    state.cardColor[p.id] = ck;
+    return `<li class="card${p.stock === 0 ? ' is-out' : ''}" data-id="${p.id}">
+      <button class="card-media" type="button" data-open="${p.id}" aria-label="View ${esc(p.name)}, ${money(p.price)}">
+        ${flat(p.shape, ck)}
+        ${stockTag(p)}
+        <span class="view-hint">View</span>
+        <span class="style-no">${p.style}</span>
+      </button>
+      <div class="card-body">
+        <div class="card-row"><h3>${esc(p.name)}</h3><span class="price">${money(p.price)}</span></div>
+        <p class="spec">${esc(p.fabric)}</p>
+        <div class="card-row">
+          <div class="swatches" role="radiogroup" aria-label="${esc(p.name)} color">${swatchButtons(p.colors, ck, 'card')}</div>
+          <span class="cname">${COLORS[ck].name}</span>
+        </div>
+        <div class="stockbar" aria-hidden="true"><i style="--p:${(p.stock / p.run).toFixed(3)}"></i></div>
+      </div>
+    </li>`;
+  }).join('');
+  $('#grid-empty').hidden = list.length > 0;
+  $('#result-count').textContent = `${list.length} of ${PRODUCTS.length} styles`;
+}
+
+catChips.addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]');
+  if (!b) return;
+  state.cat = b.dataset.cat;
+  renderChips(); renderGrid();
+});
+colorChip.addEventListener('click', () => { state.color = null; renderChips(); renderGrid(); });
+
+grid.addEventListener('click', e => {
+  const sw = e.target.closest('.sw');
+  if (sw) {
+    const card = sw.closest('.card'), id = card.dataset.id, k = sw.dataset.color;
+    state.cardColor[id] = k;
+    setFlatColor(card.querySelector('.flat'), k);
+    card.querySelectorAll('.sw').forEach(s => s.setAttribute('aria-checked', String(s === sw)));
+    card.querySelector('.cname').textContent = COLORS[k].name;
+    return;
+  }
+  const open = e.target.closest('[data-open]');
+  if (open) openProduct(open.dataset.open);
+});
+
+/* ---------- product dialog ---------- */
+const pd = $('#pd');
+let cur = {id: null, color: null, size: null};
+
+function openProduct(id) {
+  const p = byId(id);
+  cur = {id, color: state.cardColor[id] || p.colors[0], size: p.sizes.length === 1 && p.stock > 0 ? p.sizes[0] : null};
+  renderProduct();
+  pd.showModal();
+  pd.scrollTop = 0;
+}
+
+function renderProduct() {
+  const p = byId(cur.id), c = COLORS[cur.color];
+  $('#pd-media').innerHTML = flat(p.shape, cur.color) + `<span class="style-no">${p.style} · ${c.code} · ${RUN}</span>`;
+  $('#pd-eyebrow').textContent = `${p.cat} · ${RUN}`;
+  $('#pd-title').textContent = p.name;
+  $('#pd-price').textContent = money(p.price);
+  $('#pd-blurb').textContent = p.blurb;
+  $('#pd-color-name').textContent = c.name;
+  $('#pd-colors').innerHTML = swatchButtons(p.colors, cur.color, 'pd');
+  $('#pd-sizes').innerHTML = p.sizes.map((s, i) => {
+    const out = p.stock === 0 || p.out.includes(s);
+    const sid = `pd-size-${i}`;
+    return `<label class="size${out ? ' out' : ''}" for="${sid}"><input type="radio" id="${sid}" name="pd-size" value="${esc(s)}"${out ? ' disabled' : ''}${cur.size === s ? ' checked' : ''}><span class="box">${esc(s)}</span>${out ? '<span class="sr"> sold out</span>' : ''}</label>`;
+  }).join('');
+  $('#pd-fit-link').hidden = !p.fit;
+  $('#pd-fit-link').dataset.fit = p.fit || '';
+  $('#pd-specs').innerHTML = [['Fabric', p.fabric], ['Fit', p.cut], ['Weight', p.weight], ['Care', CARE], ['Made', MADE]]
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  const stockEl = $('#pd-stock');
+  stockEl.className = 'pd-stock' + (p.stock > 0 && p.stock <= 30 ? ' low' : '');
+  stockEl.textContent = p.stock === 0
+    ? 'Sold out. This style comes back in Moss on Friday, Dec 4.'
+    : `${p.stock} of ${p.run} left in ${RUN}. Ships in 2 days.`;
+  updateAdd();
+}
+
+function updateAdd() {
+  const p = byId(cur.id), btn = $('#pd-add');
+  if (p.stock === 0) { btn.disabled = true; btn.textContent = 'Sold out'; }
+  else if (!cur.size) { btn.disabled = true; btn.textContent = 'Choose a size'; }
+  else { btn.disabled = false; btn.textContent = `Add to bag · ${money(p.price)}`; }
+}
+
+$('#pd-colors').addEventListener('click', e => {
+  const sw = e.target.closest('.sw');
+  if (!sw) return;
+  cur.color = sw.dataset.color;
+  setFlatColor($('#pd-media .flat'), cur.color);
+  $('#pd-media .style-no').textContent = `${byId(cur.id).style} · ${COLORS[cur.color].code} · ${RUN}`;
+  $('#pd-color-name').textContent = COLORS[cur.color].name;
+  $('#pd-colors').querySelectorAll('.sw').forEach(s => s.setAttribute('aria-checked', String(s === sw)));
+});
+$('#pd-sizes').addEventListener('change', e => { cur.size = e.target.value; updateAdd(); });
+$('#pd-add').addEventListener('click', () => {
+  if (!cur.size) return;
+  addToBag(cur.id, cur.color, cur.size);
+  state.cardColor[cur.id] = cur.color;
+  pd.close();
+  renderGrid();
+  openBag();
+});
+$('#pd-fit-link').addEventListener('click', e => {
+  const f = e.currentTarget.dataset.fit;
+  if (f) { fitState.g = f; renderFit(); }
+  pd.close();
+});
+
+/* ---------- bag ---------- */
+const bag = $('#bag');
+function addToBag(id, color, size) {
+  const hit = state.bag.find(i => i.id === id && i.color === color && i.size === size);
+  if (hit) hit.qty = Math.min(hit.qty + 1, 9);
+  else state.bag.push({id, color, size, qty: 1});
+  saveBag(); renderBag();
+}
+function renderBag() {
+  const items = state.bag;
+  const n = items.reduce((s, i) => s + i.qty, 0);
+  const sub = items.reduce((s, i) => s + byId(i.id).price * i.qty, 0);
+  $('#bag-count').textContent = n;
+  $('#bag-open').setAttribute('aria-label', `Open bag, ${n} item${n === 1 ? '' : 's'}`);
+  $('#bag-title-count').textContent = n ? `(${n})` : '';
+  $('#bag-list').innerHTML = items.map((i, idx) => {
+    const p = byId(i.id);
+    return `<li class="bag-row">
+      <div class="bag-thumb">${flat(p.shape, i.color)}</div>
+      <div>
+        <p class="bag-name">${esc(p.name)}</p>
+        <p class="bag-opt">${COLORS[i.color].name} · ${esc(i.size)}</p>
+        <div class="qty"><button type="button" data-act="dec" data-idx="${idx}" aria-label="One fewer ${esc(p.name)}">−</button><output aria-label="Quantity">${i.qty}</output><button type="button" data-act="inc" data-idx="${idx}" aria-label="One more ${esc(p.name)}">+</button></div>
+      </div>
+      <div class="bag-right"><span class="price">${money(p.price * i.qty)}</span><button class="link-btn" type="button" data-act="rm" data-idx="${idx}">Remove</button></div>
+    </li>`;
+  }).join('');
+  $('#bag-empty').hidden = items.length > 0;
+  $('#bag-foot').hidden = items.length === 0;
+  $('#bag-list').hidden = items.length === 0;
+  $('#subtotal').textContent = money(sub);
+  const left = FREE_SHIP - sub;
+  $('#ship-msg').textContent = left > 0 ? `Add ${money(left)} more for free shipping.` : 'Shipping is free on this order.';
+  $('#ship-bar').style.setProperty('--p', Math.min(1, sub / FREE_SHIP).toFixed(3));
+  $('#checkout-msg').hidden = true;
+}
+function openBag() { renderBag(); bag.showModal(); }
+$('#bag-open').addEventListener('click', openBag);
+$('#bag-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const i = state.bag[+b.dataset.idx];
+  if (!i) return;
+  if (b.dataset.act === 'inc') i.qty = Math.min(i.qty + 1, 9);
+  if (b.dataset.act === 'dec') i.qty -= 1;
+  if (b.dataset.act === 'rm' || i.qty <= 0) state.bag.splice(+b.dataset.idx, 1);
+  saveBag(); renderBag();
+});
+$('#checkout').addEventListener('click', () => { $('#checkout-msg').hidden = false; });
+
+/* close buttons + backdrop clicks for both dialogs */
+[pd, bag].forEach(d => {
+  d.addEventListener('click', e => {
+    if (e.target === d || e.target.closest('[data-close]')) d.close();
+  });
+});
+
+/* ---------- countdown + drop form ---------- */
+const pad = n => String(n).padStart(2, '0');
+function tick() {
+  const ms = DROP_AT - Date.now();
+  if (ms <= 0) {
+    $('#countdown').hidden = true; $('#open-now').hidden = false;
+    return false;
+  }
+  $('#cd-d').textContent = pad(Math.floor(ms / 864e5));
+  $('#cd-h').textContent = pad(Math.floor(ms / 36e5) % 24);
+  $('#cd-m').textContent = pad(Math.floor(ms / 6e4) % 60);
+  $('#cd-s').textContent = pad(Math.floor(ms / 1e3) % 60);
+  return true;
+}
+if (tick()) { const t = setInterval(() => { if (!tick()) clearInterval(t); }, 1000); }
+
+$('#drop-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = $('#drop-email'), msg = $('#drop-msg'), v = input.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+    msg.dataset.state = 'error';
+    msg.textContent = 'Enter an email address like name@example.com.';
+    input.focus();
+    return;
+  }
+  msg.dataset.state = 'ok';
+  msg.textContent = "Looks good. On the live site, this adds you to the Run 08 alert list. This mock doesn't send or store anything.";
+  input.value = '';
+});
+
+/* ---------- dye book ---------- */
+const dyes = $('#dyes');
+dyes.innerHTML = Object.entries(COLORS).map(([k, c]) => {
+  const n = PRODUCTS.filter(p => p.colors.includes(k)).length;
+  return `<li><button class="dye" type="button" data-dye="${k}" aria-label="Show ${c.name} pieces in the shop">
+    <span class="dye-sw" style="--c:${c.hex}"></span>
+    <span class="dye-meta"><span class="dye-name">${c.name}</span><span class="dye-code">${c.code}</span></span>
+    <span class="dye-note">${esc(c.note)}</span>
+    <span class="dye-count">${n} style${n === 1 ? '' : 's'} · Shop ${c.name}</span>
+  </button></li>`;
+}).join('');
+dyes.addEventListener('click', e => {
+  const b = e.target.closest('[data-dye]');
+  if (!b) return;
+  state.color = b.dataset.dye; state.cat = 'All';
+  renderChips(); renderGrid();
+  $('#shop').scrollIntoView({behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start'});
+});
+
+/* ---------- fit guide ---------- */
+const fitState = {g: 'hoodie', unit: 'cm'};
+const FRAC = {0: '', 0.25: '¼', 0.5: '½', 0.75: '¾'};
+function fmt(v) {
+  if (fitState.unit === 'cm') return String(v);
+  const q = Math.round(v / 2.54 * 4) / 4, whole = Math.floor(q);
+  return (whole || '') + FRAC[q - whole];
+}
+function measureLines(lines) {
+  return Object.entries(lines).map(([k, [[x1, y1], [x2, y2]]]) => {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), nx = -dy / len * 5, ny = dx / len * 5;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    return `<path class="ms" d="M${x1} ${y1} L${x2} ${y2} M${x1 + nx} ${y1 + ny} L${x1 - nx} ${y1 - ny} M${x2 + nx} ${y2 + ny} L${x2 - nx} ${y2 - ny}"/>
+      <circle class="ms-c" cx="${mx}" cy="${my}" r="9"/><text class="ms-t" x="${mx}" y="${my + 4}" text-anchor="middle">${k}</text>`;
+  }).join('');
+}
+function renderFit() {
+  const f = FIT[fitState.g];
+  $('#fit-tabs').innerHTML = Object.entries(FIT).map(([k, v]) =>
+    `<button type="button" role="tab" id="tab-${k}" aria-controls="fit-panel" aria-selected="${k === fitState.g}" tabindex="${k === fitState.g ? 0 : -1}" data-fit="${k}">${v.label}</button>`).join('');
+  $('#fit-panel').setAttribute('aria-labelledby', `tab-${fitState.g}`);
+  $('#fit-fig').innerHTML = `<svg class="flat" viewBox="0 0 240 240" style="--g:${COLORS.bone.hex};--gl:${COLORS.bone.line}" role="img" aria-label="${f.label} flat drawing showing where to measure A, B and C">${SHAPES[f.shape]}${measureLines(f.lines)}</svg>`;
+  const unitName = fitState.unit === 'cm' ? 'centimeters' : 'inches';
+  $('#fit-table').innerHTML = `<caption class="sr">${f.label} measurements in ${unitName}</caption>
+    <thead><tr><th scope="col">Measure (${fitState.unit})</th>${f.sizes.map(s => `<th scope="col">${s}</th>`).join('')}</tr></thead>
+    <tbody>${f.rows.map(([k, label, vals]) => `<tr><th scope="row"><span class="key">${k}</span>${label}</th>${vals.map(v => `<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('#fit-note').textContent = f.note;
+  $('#unit-cm').setAttribute('aria-pressed', String(fitState.unit === 'cm'));
+  $('#unit-in').setAttribute('aria-pressed', String(fitState.unit === 'in'));
+}
+$('#fit-tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-fit]');
+  if (!b) return;
+  fitState.g = b.dataset.fit; renderFit();
+  $(`#tab-${fitState.g}`).focus();
+});
+$('#fit-tabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const keys = Object.keys(FIT), i = keys.indexOf(fitState.g);
+  fitState.g = keys[(i + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length];
+  renderFit(); $(`#tab-${fitState.g}`).focus();
+});
+$('#unit-cm').addEventListener('click', () => { fitState.unit = 'cm'; renderFit(); });
+$('#unit-in').addEventListener('click', () => { fitState.unit = 'in'; renderFit(); });
+
+/* ---------- mobile menu ---------- */
+const nav = $('#nav'), menuBtn = $('#menu-btn');
+menuBtn.addEventListener('click', () => {
+  const open = !nav.classList.contains('open');
+  nav.classList.toggle('open', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+  menuBtn.textContent = open ? 'Close' : 'Menu';
+});
+nav.addEventListener('click', e => {
+  if (e.target.closest('a')) { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.textContent = 'Menu'; }
+});
+
+/* ---------- boot ---------- */
+renderChips();
+renderGrid();
+renderBag();
+renderFit();
+})();
+</script>
+</body>
+</html>
