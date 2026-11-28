@@ -82,7 +82,8 @@ section[id],#top{scroll-margin-top:90px}
 .intro-logo{position:absolute;left:50%;top:50%;width:min(64vmin,560px);height:auto;transform:translate(-50%,-50%);opacity:0;
   -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 71%);mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 71%)}
 .intro-loading{position:absolute;left:50%;top:50%;width:64px;transform:translate(-50%,-50%);opacity:.5;animation:breathe 1.6s ease-in-out infinite}
-.intro.play .intro-loading{display:none}
+.intro.play .intro-loading,.intro.playing .intro-loading{display:none}
+.intro video{object-position:54% 50%}
 .intro.play .shot-a{animation:shotA 3.3s linear forwards,pushIn 3.3s cubic-bezier(.5,0,.9,.6) forwards}
 .intro.play .flash{animation:flash 1s ease-out 2.35s forwards}
 .intro.play .shot-b{animation:shotB 1.1s ease 2.6s forwards,settle 4s var(--ease) 2.6s forwards}
@@ -594,8 +595,9 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 
 /* ---------- edit here ---------- */
 const INTRO = {
-  video: '',              // set to 'assets/intro.mp4' once the Higgsfield film is approved
-  storyboardMs: 6600,     // length of the still-frame intro used until then
+  video: 'assets/intro-1080.mp4',     // Higgsfield film; set to '' to use the still-frame intro
+  videoSmall: 'assets/intro-720.mp4', // used on phones
+  storyboardMs: 6600,     // length of the still-frame intro
   oncePerVisit: true
 };
 const FREE_SHIP = 150;
@@ -680,18 +682,25 @@ function burst() {
 }
 function startIntro() {
   intro.hidden = false;
-  intro.classList.remove('out', 'play', 'logo');
+  intro.classList.remove('out', 'play', 'logo', 'playing');
   document.documentElement.classList.add('intro-on');
-  if (INTRO.video) {
-    const v = $('#intro-video');
-    v.src = INTRO.video; v.hidden = false;
-    v.addEventListener('timeupdate', function onT() {
-      if (v.duration && v.currentTime > v.duration - 2.2) { intro.classList.add('logo'); v.removeEventListener('timeupdate', onT); }
-    });
-    v.addEventListener('ended', () => { introTimer = setTimeout(endIntro, 1600); }, {once: true});
-    v.play().catch(endIntro);
-    return;
-  }
+  clearTimeout(introTimer);
+  if (INTRO.video) playVideo(); else playStoryboard();
+}
+function playVideo() {
+  const v = $('#intro-video');
+  const src = (INTRO.videoSmall && Math.min(innerWidth, innerHeight) < 600) ? INTRO.videoSmall : INTRO.video;
+  v.poster = 'assets/intro-start.webp';
+  v.hidden = false; v.currentTime = 0;
+  if (!v.src.endsWith(src)) v.src = src;
+  const onT = () => { if (v.duration && v.currentTime > v.duration - 2.4) { intro.classList.add('logo'); v.removeEventListener('timeupdate', onT); } };
+  v.addEventListener('timeupdate', onT);
+  v.addEventListener('playing', () => intro.classList.add('playing'), {once: true});
+  v.addEventListener('ended', () => { clearTimeout(introTimer); introTimer = setTimeout(endIntro, 1400); }, {once: true});
+  introTimer = setTimeout(endIntro, 16000);
+  v.play().catch(() => { v.hidden = true; v.removeEventListener('timeupdate', onT); clearTimeout(introTimer); playStoryboard(); });
+}
+function playStoryboard() {
   const imgs = [$('#shot-a'), $('#shot-b')];
   const ready = Promise.all(imgs.map(i => i.decode ? i.decode().catch(() => {}) : Promise.resolve()));
   Promise.race([ready, new Promise(r => setTimeout(r, 2500))]).then(() => {
